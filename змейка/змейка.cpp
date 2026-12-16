@@ -1,4 +1,5 @@
 ﻿#include <iostream>
+#include <string>
 #include <deque>
 #include <vector>
 #include <cstdlib>
@@ -17,6 +18,7 @@ int applesEaten = 0;
 
 deque<Cell> snakeCells = { { 5, 4 },{ 4, 4 },{ 3, 4 } };
 Cell appleCell;
+Cell moveDirection = { 1, 0 };
 
 template <class Container>
 bool contains(const Container& cells, Cell target) {
@@ -57,4 +59,30 @@ int main() {
   srand(time(0));
   appleCell = chooseRandomCell(findFreeCells());
   printBoard();
+
+  while (true) {
+    cout << "w/a/s/d, Enter - forward, q - quit: ";
+    string command;
+    getline(cin, command);
+    if (command == "q") break;
+
+    Cell requestedDirection = moveDirection;
+    if (command == "w") requestedDirection = { 0, -1 };
+    if (command == "s") requestedDirection = { 0, 1 };
+    if (command == "a") requestedDirection = { -1, 0 };
+    if (command == "d") requestedDirection = { 1, 0 };
+
+    Cell headCell = snakeCells[0];
+    Cell requestedHeadCell = { headCell.x + requestedDirection.x,
+                               headCell.y + requestedDirection.y };
+    if (!areCellsEqual(requestedHeadCell, snakeCells[1]))
+      moveDirection = requestedDirection;
+
+    Cell newHeadCell = { headCell.x + moveDirection.x,
+                         headCell.y + moveDirection.y };
+    snakeCells.push_front(newHeadCell);
+    snakeCells.pop_back();
+
+    printBoard();
+  }
 }
