@@ -80,8 +80,16 @@ int main() {
 
     Cell newHeadCell = { headCell.x + moveDirection.x,
                          headCell.y + moveDirection.y };
+
+    bool hasEatenApple = areCellsEqual(newHeadCell, appleCell);
     snakeCells.push_front(newHeadCell);
-    snakeCells.pop_back();
+    if (!hasEatenApple) snakeCells.pop_back();
+
+    if (hasEatenApple) {
+      applesEaten++;
+      vector<Cell> freeCells = findFreeCells();
+      if (!freeCells.empty()) appleCell = chooseRandomCell(freeCells);
+    }
 
     printBoard();
   }
