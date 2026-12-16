@@ -81,14 +81,31 @@ int main() {
     Cell newHeadCell = { headCell.x + moveDirection.x,
                          headCell.y + moveDirection.y };
 
+    if (newHeadCell.x < 0 || newHeadCell.x >= boardWidth ||
+      newHeadCell.y < 0 || newHeadCell.y >= boardHeight) {
+      cout << "You hit the wall. Game over!\n";
+      break;
+    }
+
     bool hasEatenApple = areCellsEqual(newHeadCell, appleCell);
-    snakeCells.push_front(newHeadCell);
     if (!hasEatenApple) snakeCells.pop_back();
+
+    if (contains(snakeCells, newHeadCell)) {
+      cout << "You hit your body. Game over!\n";
+      break;
+    }
+
+    snakeCells.push_front(newHeadCell);
 
     if (hasEatenApple) {
       applesEaten++;
       vector<Cell> freeCells = findFreeCells();
-      if (!freeCells.empty()) appleCell = chooseRandomCell(freeCells);
+      if (freeCells.empty()) {
+        printBoard();
+        cout << "No free cells left. You win!\n";
+        break;
+      }
+      appleCell = chooseRandomCell(freeCells);
     }
 
     printBoard();
