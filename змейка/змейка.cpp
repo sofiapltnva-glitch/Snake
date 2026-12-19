@@ -17,6 +17,7 @@ int boardWidth = 10, boardHeight = 8;
 int applesEaten = 0;
 
 deque<Cell> snakeCells = { { 5, 4 },{ 4, 4 },{ 3, 4 } };
+vector<Cell> obstacleCells;
 Cell appleCell;
 Cell moveDirection = { 1, 0 };
 
@@ -32,7 +33,8 @@ vector<Cell> findFreeCells() {
   for (int row = 0; row < boardHeight; row++)
     for (int column = 0; column < boardWidth; column++) {
       Cell cell = { column, row };
-      if (!contains(snakeCells, cell)) freeCells.push_back(cell);
+      if (!contains(snakeCells, cell) && !contains(obstacleCells, cell))
+        freeCells.push_back(cell);
     }
   return freeCells;
 }
@@ -49,6 +51,7 @@ void printBoard() {
       if (areCellsEqual(cell, snakeCells.front())) cout << '@';
       else if (contains(snakeCells, cell))         cout << 'o';
       else if (areCellsEqual(cell, appleCell))     cout << '*';
+      else if (contains(obstacleCells, cell))      cout << '#';
       else                                         cout << '.';
     }
     cout << "\n";
@@ -94,16 +97,26 @@ int main() {
       cout << "You hit your body. Game over!\n";
       break;
     }
+    if (contains(obstacleCells, newHeadCell)) {
+      cout << "You hit an obstacle. Game over!\n";
+      break;
+    }
 
     snakeCells.push_front(newHeadCell);
 
     if (hasEatenApple) {
       applesEaten++;
+
       vector<Cell> freeCells = findFreeCells();
       if (freeCells.empty()) {
         printBoard();
         cout << "No free cells left. You win!\n";
         break;
+      }
+
+      if (applesEaten % 5 == 0 && freeCells.size() > 1) {
+        obstacleCells.push_back(chooseRandomCell(freeCells));
+        freeCells = findFreeCells();
       }
       appleCell = chooseRandomCell(freeCells);
     }
