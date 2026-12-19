@@ -9,10 +9,6 @@ using namespace std;
 
 struct Cell { int x, y; };
 
-bool areCellsEqual(Cell first, Cell second) {
-  return first.x == second.x && first.y == second.y;
-}
-
 int boardWidth = 10, boardHeight = 8;
 int applesEaten = 0;
 bool isWrapAroundMode = false;
@@ -21,6 +17,10 @@ deque<Cell> snakeCells = { { 5, 4 },{ 4, 4 },{ 3, 4 } };
 vector<Cell> obstacleCells;
 Cell appleCell;
 Cell moveDirection = { 1, 0 };
+
+bool areCellsEqual(Cell first, Cell second) {
+  return first.x == second.x && first.y == second.y;
+}
 
 template <class Container>
 bool contains(const Container& cells, Cell target) {
@@ -72,6 +72,18 @@ void printBoard() {
   }
 }
 
+void updateDirection(const string& command) {
+  Cell requestedDirection = moveDirection;
+  if (command == "w") requestedDirection = { 0, -1 };
+  if (command == "s") requestedDirection = { 0, 1 };
+  if (command == "a") requestedDirection = { -1, 0 };
+  if (command == "d") requestedDirection = { 1, 0 };
+
+  Cell requestedHeadCell = moveCell(snakeCells[0], requestedDirection);
+  if (!areCellsEqual(requestedHeadCell, snakeCells[1]))
+    moveDirection = requestedDirection;
+}
+
 int main() {
   srand(time(0));
 
@@ -90,33 +102,15 @@ int main() {
     getline(cin, command);
     if (command == "q") break;
 
-    Cell requestedDirection = moveDirection;
-    if (command == "w") requestedDirection = { 0, -1 };
-    if (command == "s") requestedDirection = { 0, 1 };
-    if (command == "a") requestedDirection = { -1, 0 };
-    if (command == "d") requestedDirection = { 1, 0 };
-
-    Cell headCell = snakeCells[0];
-    Cell requestedHeadCell = moveCell(headCell, requestedDirection);
-    if (!areCellsEqual(requestedHeadCell, snakeCells[1]))
-      moveDirection = requestedDirection;
-
-    Cell newHeadCell = moveCell(headCell, moveDirection);
-
-    if (isOutsideBoard(newHeadCell)) {
-      cout << "You hit the wall. Game over!\n";
-      break;
-    }
+    updateDirection(command);
+    Cell newHeadCell = moveCell(snakeCells[0], moveDirection);
 
     bool hasEatenApple = areCellsEqual(newHeadCell, appleCell);
     if (!hasEatenApple) snakeCells.pop_back();
 
-    if (contains(snakeCells, newHeadCell)) {
-      cout << "You hit your body. Game over!\n";
-      break;
-    }
-    if (contains(obstacleCells, newHeadCell)) {
-      cout << "You hit an obstacle. Game over!\n";
+    if (isOutsideBoard(newHeadCell) || contains(snakeCells, newHeadCell) ||
+      contains(obstacleCells, newHeadCell)) {
+      cout << "You crashed. Game over!\n";
       break;
     }
 
@@ -125,16 +119,14 @@ int main() {
     if (hasEatenApple) {
       applesEaten++;
 
+      if (applesEaten % 5 == 0 && findFreeCells().size() > 1)
+        obstacleCells.push_back(chooseRandomCell(findFreeCells()));
+
       vector<Cell> freeCells = findFreeCells();
       if (freeCells.empty()) {
         printBoard();
         cout << "No free cells left. You win!\n";
         break;
-      }
-
-      if (applesEaten % 5 == 0 && freeCells.size() > 1) {
-        obstacleCells.push_back(chooseRandomCell(freeCells));
-        freeCells = findFreeCells();
       }
       appleCell = chooseRandomCell(freeCells);
     }
