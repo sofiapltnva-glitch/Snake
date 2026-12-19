@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="змейка/змейка.vcxproj" Id="a2fe77cf-1bcb-4887-893e-f278b82dac8f" />
+</Solution>
